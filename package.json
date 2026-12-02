@@ -75,7 +75,7 @@
   "overrides": {
     "cpu-features": "0.0.11",
     "nan": "2.19.0",
-    "tar": "8.0.2"
+    "tar": "file:tools/node-gyp-tar-compat"
   },
   "build": {
     "productName": "AITerminal",
@@ -111,6 +111,7 @@
       "!beauty.html",
       "!compile.js",
       "!release/**",
+      "!tools/node-gyp-tar-compat/**",
       "!.fix_display.md.swp",
       "!.index.html.swp",
       "!tmp_rovodev_*",

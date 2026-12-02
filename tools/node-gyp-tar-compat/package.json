@@ -1,0 +1,10 @@
+{
+  "name": "tar",
+  "version": "8.0.5",
+  "description": "Tar 8 stream adapter for node-gyp's legacy extraction pipeline",
+  "main": "index.js",
+  "license": "BlueOak-1.0.0",
+  "dependencies": {
+    "tar8": "npm:tar@8.0.5"
+  }
+}
