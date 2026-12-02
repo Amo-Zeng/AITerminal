@@ -54,8 +54,10 @@ const { requestChat, cancelAiRequests } = require('./lib/aiClient');
 const { normalizeApiFormat } = require('./lib/aiProtocol');
 const { createLocalEnvironment, terminalLaunch, commandSpec, terminalDirectory, executeInEnvironment } = require('./lib/localEnvironment');
 const { quotePosix, wrapDirectCommand } = require('./lib/shellCommand');
+const { translateText } = require('./lib/i18n');
 let pluginManager;
 let pluginRuntime;
+let menuLanguage = 'zh-CN';
 const pendingWebhookDeliveries = new Set();
 function getPluginManager() {
     if (!pluginManager) pluginManager = new PluginManager({
@@ -535,6 +537,14 @@ ipcMain.handle('window-minimal-mode', (event, enabled) => {
     return { success: true };
 });
 
+ipcMain.handle('ui-language', (event, language) => {
+    const win = getWindow(event);
+    if (!win || win.isDestroyed() || !windows.has(win.id) || !['zh-CN', 'en-US'].includes(language))
+        return { success: false };
+    createTerminalMenu(language);
+    return { success: true, language };
+});
+
 function queueWebhookEvent(connectionInfo, event, data = {}, capturedState = null) {
     const state = capturedState || getWindowStateForConnectionInfo(connectionInfo);
     const config = state?.webhookConfig;
@@ -941,7 +951,9 @@ function createWindow() {
     return newWindow;
 }
 
-function createTerminalMenu() {
+function createTerminalMenu(language = menuLanguage) {
+    menuLanguage = language === 'en-US' ? 'en-US' : 'zh-CN';
+    const translate = text => translateText(text, menuLanguage);
     const getTargetWindow = () => BrowserWindow.getFocusedWindow() || mainWindow;
     const template = [
         {
@@ -1053,14 +1065,14 @@ function createTerminalMenu() {
                         if (!info?.sshConnection) {
                             dialog.showMessageBox(win, {
                                 type: 'warning',
-                                title: '提示',
-                                message: '请先建立SSH连接'
+                                title: translate('提示'),
+                                message: translate('请先建立SSH连接')
                             });
                             return;
                         }
 
                         const result = await dialog.showOpenDialog(win, {
-                            title: '选择要上传的文件',
+                            title: translate('选择要上传的文件'),
                             properties: ['openFile', 'multiSelections'],
                             filters: [
                                 { name: 'All Files', extensions: ['*'] }
@@ -1224,6 +1236,16 @@ function createTerminalMenu() {
                 }
             ]
         });
+    }
+
+    if (menuLanguage === 'en-US') {
+        const localize = items => {
+            for (const item of items) {
+                if (item.label) item.label = translate(item.label);
+                if (Array.isArray(item.submenu)) localize(item.submenu);
+            }
+        };
+        localize(template);
     }
 
     const menu = Menu.buildFromTemplate(template);

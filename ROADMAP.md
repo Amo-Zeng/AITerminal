@@ -22,3 +22,19 @@ Version 1.7.0 implements native splits, session search, saved layouts, SFTP file
 Good first contributions include an SDK example, a tested Ops Quest puzzle, clearer plugin parameter descriptions, or a reproducible terminal regression. Discuss changes to execution permissions, persistent state, catalogs or UI protocols before implementation.
 
 在 [Discussions](https://github.com/Amo-Zeng/AITerminal/discussions) 交流想法，用 [插件提案](https://github.com/Amo-Zeng/AITerminal/issues/new?template=plugin_proposal.yml) 描述新插件，用 [Issues](https://github.com/Amo-Zeng/AITerminal/issues) 跟踪具体问题。开始代码贡献前阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+### Issue follow-up (2026-12-02)
+
+以下状态已在 GitHub 同步：[#1](https://github.com/Amo-Zeng/AITerminal/issues/1) 已标记完成；[#2](https://github.com/Amo-Zeng/AITerminal/issues/2) 保持开放等待设计；[#6](https://github.com/Amo-Zeng/AITerminal/issues/6) 的英文示例更新仍待提交与维护者审查。
+
+- [#1](https://github.com/Amo-Zeng/AITerminal/issues/1)（已完成）：当前发布目标覆盖 Windows、Linux 和 macOS；本地终端使用对应系统 Shell（Windows 使用 WSL Ubuntu），可运行目标环境已安装的命令行程序。该能力已有实现与跨平台发布/测试，不需要额外的二进制启动器。
+- [#6](https://github.com/Amo-Zeng/AITerminal/issues/6)（部分完成，保持开放）：英文 Plugin API 入门现含事件、取消信号、资源清理和禁用嵌套工具的模型请求片段，详见 [Plugin Quickstart](PLUGIN_QUICKSTART.md)。已回复贡献者可继续主题二的完整可运行示例；Issue 在完整示例审查前保持开放。
+- [#2](https://github.com/Amo-Zeng/AITerminal/issues/2)（开放，待设计）：应用部署式一键安装仍需单独设计。实现前应确定可信软件来源、目标环境（本地/WSL/SSH）、提权边界、卸载/回滚、凭据安全保存和结果反馈；插件中心不是系统软件包管理器，也不应隐式执行来源不明的安装脚本。
+
+### Current issue follow-up (2026-12-02)
+
+The GitHub statuses are synchronized: [#1](https://github.com/Amo-Zeng/AITerminal/issues/1) is closed as completed; [#2](https://github.com/Amo-Zeng/AITerminal/issues/2) remains open for design; the English examples for [#6](https://github.com/Amo-Zeng/AITerminal/issues/6) are still pending submission and maintainer review.
+
+- [#1](https://github.com/Amo-Zeng/AITerminal/issues/1) (completed): Current releases target Windows, Linux and macOS. The local terminal uses the platform shell (WSL Ubuntu on Windows) and can run command-line programs installed in that environment. This is covered by the implementation and cross-platform release/tests; no separate binary launcher is needed.
+- [#6](https://github.com/Amo-Zeng/AITerminal/issues/6) (partially addressed, remains open): The English Plugin API quickstart now includes snippets for events, cancellation, resource cleanup and model requests without nested tools; see [Plugin Quickstart](PLUGIN_QUICKSTART.md). The contributor has been invited to continue with a complete runnable example for topic 2. Keep the issue open until that example is reviewed.
+- [#2](https://github.com/Amo-Zeng/AITerminal/issues/2) (open, design needed): One-click application deployment needs separate design. Define trusted catalog sources, target environments (local/WSL/SSH), privilege boundaries, uninstall/rollback, secure credential storage and result reporting before implementation. The Plugin Center is not an OS package manager and must not silently run untrusted install scripts.

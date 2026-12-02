@@ -1,6 +1,6 @@
 {
   "name": "aiterminal",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "description": "AI驱动的智能终端 - 支持本地终端与SSH远程管理",
   "main": "main.js",
   "scripts": {
@@ -74,7 +74,8 @@
   },
   "overrides": {
     "cpu-features": "0.0.11",
-    "nan": "2.19.0"
+    "nan": "2.19.0",
+    "tar": "8.0.2"
   },
   "build": {
     "productName": "AITerminal",

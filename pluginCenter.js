@@ -19,6 +19,7 @@
         if (className) node.className = className;
         return node;
     }
+    function userContent(node) { node?.setAttribute('data-no-translate', ''); return node; }
     function button(label, action, data = {}, className = 'btn btn-secondary') {
         const node = element('button', label, className);
         node.type = 'button'; node.dataset.pluginAction = action;
@@ -33,7 +34,7 @@
         const node = element('div', undefined, 'plugin-form'); node.dataset.formKey = key;
         const draft = drafts.get(key) || values || {};
         for (const [name, field] of Object.entries(schema?.properties || {})) {
-            const row = element('label', undefined, 'plugin-field'); row.append(element('span', field.title || name));
+            const row = element('label', undefined, 'plugin-field'); row.append(userContent(element('span', field.title || name)));
             let input;
             if (field.enum) { input = element('select'); for (const value of field.enum) { const option = element('option', String(value)); option.value = JSON.stringify(value); input.append(option); } }
             else input = element(['object', 'array'].includes(field.type) ? 'textarea' : 'input');
@@ -51,7 +52,7 @@
             input.disabled = busy; input.required = schema.required?.includes(name) || false;
             const raw = drafts.get(key + ':raw')?.[name];
             if (raw) { input.value = raw.value; if (input.type === 'checkbox') input.checked = raw.checked; }
-            row.append(input); if (field.description) row.append(element('small', field.description)); node.append(row);
+            row.append(input); if (field.description) row.append(userContent(element('small', field.description))); node.append(row);
         }
         node.addEventListener('input', () => { drafts.set(key + ':raw', Object.fromEntries([...node.querySelectorAll('[data-field]')].map(input => [input.dataset.field, { value: input.value, checked: input.checked }]))); });
         return node;
@@ -86,10 +87,10 @@
         // Keep current results visible before the tool forms (especially quizzes).
         const panelOrder = (p.panels || []).map(panel => panel.id);
         for (const panel of [...(runtime.panels || [])].sort((a, b) => panelOrder.indexOf(a.id) - panelOrder.indexOf(b.id))) {
-            const section = element('section', undefined, 'plugin-tool'); section.dataset.panelId = panel.id; section.append(element('h4', panel.title || panel.id));
+            const section = element('section', undefined, 'plugin-tool'); section.dataset.panelId = panel.id; section.append(userContent(element('h4', panel.title || panel.id)));
             if (panel.type === 'table' && Array.isArray(panel.columns) && Array.isArray(panel.rows)) {
-                const table = element('table'); const header = element('tr'); for (const column of panel.columns.slice(0, 16)) header.append(element('th', String(column))); table.append(header);
-                for (const row of panel.rows.slice(0, 100)) { const tr = element('tr'); for (const cell of (Array.isArray(row) ? row : []).slice(0, 16)) tr.append(element('td', String(cell ?? ''))); table.append(tr); } section.append(table);
+                const table = element('table'); const header = element('tr'); for (const column of panel.columns.slice(0, 16)) header.append(userContent(element('th', String(column)))); table.append(header);
+                for (const row of panel.rows.slice(0, 100)) { const tr = element('tr'); for (const cell of (Array.isArray(row) ? row : []).slice(0, 16)) tr.append(userContent(element('td', String(cell ?? '')))); table.append(tr); } section.append(table);
             } else section.append(element('pre', String(panel.text || ''), 'plugin-command'));
             const pinButton = button('固定到工作区', 'pin-panel', { id: p.id, panelId: panel.id });
             section.append(pinButton);
@@ -97,7 +98,7 @@
         }
         for (const tool of p.tools || []) {
             const section = element('section', undefined, 'plugin-tool');
-            section.append(element('strong', tool.title), element('p', tool.description));
+            section.append(userContent(element('strong', tool.title)), userContent(element('p', tool.description)));
             if (!preview && p.enabled) { section.append(form(tool.inputSchema, {}, 'tool:' + p.id + ':' + tool.id), button('运行工具', 'tool', { id: p.id, toolId: tool.id }, 'btn btn-primary')); }
             else section.append(element('pre', JSON.stringify(tool.inputSchema, null, 2), 'plugin-command'));
             detail.append(section);
@@ -127,7 +128,7 @@
             const card = button('', 'select', { id: p.id }, 'plugin-card');
             card.classList.toggle('selected', selected === p.id);
             card.setAttribute('aria-pressed', String(selected === p.id));
-            card.append(element('strong', p.name), element('span', p.description, 'plugin-description'));
+            card.append(userContent(element('strong', p.name)), userContent(element('span', p.description, 'plugin-description')));
             const badges = element('span', undefined, 'plugin-badges');
             badges.append(element('span', p.enabled ? '本标签已启用' : p.installed ? '已安装' : '可安装'));
             if (p.bundled) badges.append(element('span', '内置'));
@@ -135,9 +136,9 @@
         }
         const p = preview || combined.find(e => e.id === selected);
         if (!p) { detail.append(element('p', '选择插件查看指引、权限和完整命令。', 'plugin-empty')); return; }
-        detail.append(element('h3', p.name), element('p', `${p.id} · v${p.version} · ${p.author}`), element('p', p.description));
-        detail.append(element('p', `许可证：${p.license} · 来源：${p.source === 'bundled' ? '应用内置' : p.source}`, 'plugin-muted'));
-        detail.append(element('p', `能力：${p.permissions.join('、') || '预览安装时查看'}`));
+        detail.append(userContent(element('h3', p.name)), userContent(element('p', `${p.id} · v${p.version} · ${p.author}`)), userContent(element('p', p.description)));
+        detail.append(userContent(element('p', `许可证：${p.license} · 来源：${p.source === 'bundled' ? '应用内置' : p.source}`, 'plugin-muted')));
+        detail.append(userContent(element('p', `能力：${p.permissions.join('、') || '预览安装时查看'}`)));
         if (p.schemaVersion === 2 && preview) detail.append(element('p', '此插件运行代码，具有当前电脑用户权限。请确认来源可信；停用会清理插件任务。', 'plugin-notice'));
         if (preview?.files && Object.keys(preview.files).length) {
             const code = element('details'); code.append(element('summary', '查看插件代码'));
@@ -166,7 +167,7 @@
         if (p.actions.length) detail.append(element('h4', '终端动作'));
         for (const a of p.actions) {
             const section = element('section', undefined, 'plugin-tool');
-            section.append(element('strong', a.title), element('p', a.description || `执行目标：${{ any: '当前终端（本地或 SSH）', local: '本地', remote: 'SSH 远程' }[a.target]}`));
+            section.append(userContent(element('strong', a.title)), userContent(element('p', a.description || `执行目标：${{ any: '当前终端（本地或 SSH）', local: '本地', remote: 'SSH 远程' }[a.target]}`)));
             for (const [shell, command] of Object.entries(a.commands)) {
                 const audit = a.audits[shell];
                 section.append(element('span', `${shell} · ${audit.requiresConfirmation ? '高危：' + audit.matchedPatterns.join('、') : '未命中高危规则'}`, audit.requiresConfirmation ? 'plugin-risk' : 'plugin-muted'));

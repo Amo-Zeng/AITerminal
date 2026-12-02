@@ -272,11 +272,15 @@ window.AITerminalWorkspace = class {
       this.updatePane(key);
     }
     const info = terminalTabs.get(id);
-    document.getElementById("activeSessionLabel").textContent =
-      info?.title || "终端";
-    document.getElementById("composerTarget").textContent =
-      info?.title || "当前会话";
+    this.setSessionLabel(document.getElementById("activeSessionLabel"), id, info?.title || "终端");
+    this.setSessionLabel(document.getElementById("composerTarget"), id, info?.title || "当前会话");
     this.fit();
+  }
+  setSessionLabel(element, id, title) {
+    if (!element) return;
+    const defaultTitle = `终端 ${String(id || "").split("-")[1] || ""}`;
+    element.toggleAttribute("data-no-translate-text", title !== defaultTitle);
+    element.textContent = title;
   }
   closed(id) {
     const original = this.group(id);
@@ -295,7 +299,7 @@ window.AITerminalWorkspace = class {
       node = getTabContent(id);
     if (!info || !node) return;
     const title = node.querySelector(".pane-title");
-    if (title) title.textContent = info.title;
+    if (title) this.setSessionLabel(title, id, info.title);
     const status = getTabDisplayStatus(id);
     node.querySelector(".pane-status")?.setAttribute("data-status", status);
     const environment = node.querySelector(".pane-environment");
@@ -314,7 +318,7 @@ window.AITerminalWorkspace = class {
       `#sessionList [data-session-drag="${id}"]`,
     );
     if (row) {
-      row.querySelector(".session-name").textContent = info.title;
+      this.setSessionLabel(row.querySelector(".session-name"), id, info.title);
       row.querySelector(".session-dot").dataset.status = status;
       row.querySelector(".session-badge").textContent = info.isConnected
         ? "SSH"
@@ -325,8 +329,8 @@ window.AITerminalWorkspace = class {
             : "PTY";
     }
     if (id === activeTabId) {
-      document.getElementById("activeSessionLabel").textContent = info.title;
-      document.getElementById("composerTarget").textContent = info.title;
+      this.setSessionLabel(document.getElementById("activeSessionLabel"), id, info.title);
+      this.setSessionLabel(document.getElementById("composerTarget"), id, info.title);
       document.getElementById("connectionLabel").textContent =
         info.pendingRemote
           ? "等待连接 SSH"
@@ -468,7 +472,7 @@ window.AITerminalWorkspace = class {
       dot.dataset.status = getTabDisplayStatus(id);
       const text = document.createElement("span");
       text.className = "session-name";
-      text.textContent = info.title;
+      this.setSessionLabel(text, id, info.title);
       const badge = document.createElement("span");
       badge.className = "session-badge";
       badge.textContent = info.isConnected
@@ -573,6 +577,7 @@ window.AITerminalWorkspace = class {
       row.className = "saved-row";
       const button = document.createElement("button");
       button.textContent = name;
+      button.setAttribute("data-no-translate", "");
       button.addEventListener("click", () => this.restore(this.saved()[name]));
       const remove = document.createElement("button");
       remove.textContent = "×";
@@ -679,6 +684,7 @@ window.AITerminalWorkspace = class {
       const row = document.createElement("button");
       row.className = "asset-row";
       row.textContent = name;
+      row.setAttribute("data-no-translate", "");
       row.title = `${config.username}@${config.host}`;
       row.addEventListener("click", async () => {
         try {
@@ -845,6 +851,7 @@ window.AITerminalWorkspace = class {
       header.className = "pinned-header";
       const title = document.createElement("strong");
       title.textContent = `${pin.title} · ${pin.owner.title}`;
+      title.setAttribute("data-no-translate", "");
       const close = document.createElement("button");
       close.textContent = "×";
       close.title = "取消固定";
@@ -865,6 +872,7 @@ window.AITerminalWorkspace = class {
           for (const value of values.slice(0, 16)) {
             const cell = document.createElement("td");
             cell.textContent = String(value ?? "");
+            cell.setAttribute("data-no-translate", "");
             row.append(cell);
           }
           table.append(row);

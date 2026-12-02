@@ -2,7 +2,11 @@
 
 All notable changes to AITerminal will be documented here.
 
-## Unreleased
+## 1.7.4 - 2026-12-02
+
+- Add a persistent interface-language selector with Simplified Chinese as the default and English translations for workspace, connection, AI, plugin and configuration UI. Keep terminal output, AI responses and editable user content unchanged.
+- Expand the English Plugin API quickstart with event, cancellation, resource-cleanup and `allowTools: false` request examples.
+- Resolve critical/high transitive dependency audit findings by updating `cross-spawn` and pinning the `tar` extraction library to patched 8.0.2; verify compatibility in the cross-platform build workflow.
 
 ## 1.7.3 - 2026-11-10
 

@@ -176,6 +176,32 @@ input:focus-visible,
   align-items: center;
   gap: 7px;
 }
+.language-picker select {
+  min-height: 32px;
+  max-width: 112px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  background: var(--chip-bg);
+  font: inherit;
+  font-size: 12px;
+}
+.language-picker select:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .chrome-button,
 .icon-button,
 .sidebar-add {

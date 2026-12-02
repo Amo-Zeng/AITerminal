@@ -8,14 +8,28 @@ let control, menuState;
 
 runElectronSmoke(
   async ({ evaluate, client }) => {
-    const wait = async (expression, label = expression) => {
-      const end = Date.now() + 15000;
+    const wait = async (expression, label = expression, timeoutMs = 15000) => {
+      const end = Date.now() + timeoutMs;
       do {
         if (await evaluate(expression)) return;
         await delay(60);
       } while (Date.now() < end);
       throw new Error("Appearance smoke timeout: " + label);
     };
+    await wait(`window.aiterminalI18n&&typeof workspace!=='undefined'`, "application and language selector initialization", 60000);
+    assert.equal(await evaluate(`document.documentElement.lang==='zh-CN'&&document.getElementById('languageSelect').value==='zh-CN'`), true, "Chinese is the default UI language");
+    await evaluate(`(()=>{commandInput.value='language smoke draft';const picker=document.getElementById('languageSelect');picker.value='en-US';picker.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await wait(`document.documentElement.lang==='en-US'&&document.querySelector('.sidebar-heading span').textContent==='Workspace'&&document.getElementById('commandInput').placeholder==='Describe a task, or type / to choose a command…'&&document.getElementById('languageSelect').getAttribute('aria-label')==='Interface language'`, "English text and form-control translations");
+    await evaluate(`updateTabTitle('tab-1','操作成功')`);
+    await wait(`getTabButton('tab-1').querySelector('.terminal-tab-title').textContent==='操作成功'`, "user-defined session names remain unchanged");
+    await evaluate(`updateTabTitle('tab-1','终端 1')`);
+    await wait(`getTabButton('tab-1').querySelector('.terminal-tab-title').textContent==='Terminal 1'`, "default session label is localized");
+    await evaluate(`document.getElementById('workspaceMessage').textContent='操作成功'`);
+    await wait(`document.getElementById('workspaceMessage').textContent==='Operation completed'`, "dynamically rendered UI translation");
+    assert.equal(await evaluate(`localStorage.getItem('uiLanguage')==='en-US'&&commandInput.value==='language smoke draft'`), true, "language is persisted without changing user input");
+    await evaluate(`(()=>{const picker=document.getElementById('languageSelect');picker.value='zh-CN';picker.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await wait(`document.documentElement.lang==='zh-CN'&&document.querySelector('.sidebar-heading span').textContent==='工作空间'`, "restore Chinese UI");
+    await evaluate(`commandInput.value=''`);
     const cursorState = `([...terminalTabs].map(([id,i])=>({id,blink:i.terminal.options.cursorBlink,
         inactive:i.terminal.options.cursorInactiveStyle,focused:document.activeElement===i.terminal.textarea,
         renderedBlink:!!i.terminal.element.querySelector('.xterm-cursor-blink'),
@@ -226,10 +240,12 @@ runElectronSmoke(
     await evaluate(`switchToTab('${remaining}')`);
     await delay(180);
     assert.deepEqual(await evaluate(`(()=>{const r=document.getElementById('workspaceCanvas').getBoundingClientRect();return {width:r.width,height:r.height}})()`),fullSize,'full layout restores exactly');
+    await evaluate(`aiterminalI18n.setLanguage('en-US')`);
+    await wait(`aiterminalI18n.getLanguage()==='en-US'`);
     await toggleMinimal();
     await client.send('Page.reload');
     await delay(700);
-    await wait(`document.readyState==='complete'&&!!workspace&&workspace.minimal&&document.body.classList.contains('minimal-mode')`,'minimal preference survives reload');
+    await wait(`document.readyState==='complete'&&!!workspace&&workspace.minimal&&document.body.classList.contains('minimal-mode')&&aiterminalI18n.getLanguage()==='en-US'`,'minimal mode and English preference survive reload');
     await expectMenu(false);
     const png = fs.readFileSync(path.join(__dirname, "../build/icon.png"));
     assert.equal(png.readUInt32BE(16), 1024);
@@ -241,7 +257,7 @@ runElectronSmoke(
       true,
     );
     console.log(
-      "Appearance smoke ok: exclusive cursor, native/composer/modal focus, resize, pane lifecycle, themes, responsive AI dock, minimal mode area/focus/session routing/reply overlay/persistence, brand asset",
+      "Appearance smoke ok: Chinese/English selection and persistence, cursor focus, resize, panes, themes, responsive AI dock, minimal mode, brand asset",
     );
   },
   {

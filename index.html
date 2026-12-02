@@ -2088,7 +2088,7 @@
     <div class="container">
         <header class="app-header">
             <div class="app-brand"><img src="build/icon.svg" alt="AITerminal Logo"><strong>AITerminal</strong><span class="brand-caption">你的智能运维工作台</span></div>
-            <div class="app-header-actions"><button class="chrome-button" data-workspace-action="save" title="保存当前会话布局"><span>保存工作区</span></button><button class="chrome-button" data-workspace-action="minimal" aria-pressed="false" title="极简模式 (Ctrl/Cmd+Shift+M)"><span>极简模式</span></button><button class="chrome-button" id="openPluginCenter" data-icon="plugins" title="插件中心 (Ctrl/Cmd+Shift+P)">插件中心</button><button class="icon-button" data-workspace-action="theme" title="切换明暗主题" aria-label="切换明暗主题">◐</button><button class="icon-button" data-workspace-action="settings" title="连接、AI、通知与外观设置" aria-label="打开设置">⚙</button></div>
+            <div class="app-header-actions"><button class="chrome-button" data-workspace-action="save" title="保存当前会话布局"><span>保存工作区</span></button><button class="chrome-button" data-workspace-action="minimal" aria-pressed="false" title="极简模式 (Ctrl/Cmd+Shift+M)"><span>极简模式</span></button><button class="chrome-button" id="openPluginCenter" data-icon="plugins" title="插件中心 (Ctrl/Cmd+Shift+P)">插件中心</button><label class="language-picker"><span class="sr-only">界面语言</span><select id="languageSelect" aria-label="界面语言" title="界面语言"><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></label><button class="icon-button" data-workspace-action="theme" title="切换明暗主题" aria-label="切换明暗主题">◐</button><button class="icon-button" data-workspace-action="settings" title="连接、AI、通知与外观设置" aria-label="打开设置">⚙</button></div>
         </header>
         <div class="app-body">
         <aside class="workspace-sidebar" aria-label="会话与工作区">
@@ -2208,6 +2208,7 @@
     <script src="rendererStorage.js"></script>
     <script src="lib/terminalFileLinks.js"></script>
     <script src="lib/workspaceLayout.js"></script>
+    <script src="lib/i18n.js"></script>
     <script src="workspaceRenderer.js"></script>
     <script src="renderer.js"></script>
     <script src="pluginCenter.js"></script>

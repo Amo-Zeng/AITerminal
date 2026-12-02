@@ -77,6 +77,7 @@ These recordings from earlier versions show the application in use. The current 
 - AI chat, `fix` diagnostics, `analyze` system analysis and `cmd` natural-language commands; streaming replies, split views, Markdown, code highlighting, math rendering and custom answer requirements.
 - Password/key SSH login, drag-and-drop uploads and `rfe` remote browsing/downloads. Click a filename in ordinary `ls` output matching the directly connected SSH directory to open a temporary local copy in your default application, without choosing a save location. Use `send` for shell commands and `/` for saved commands.
 - Configuration profiles, session configuration import/export, remembered authentication, automatic login and startup commands; configurable themes, fonts, cursor and scrollback.
+- English and Simplified Chinese interface; English can be selected from the header and the choice is saved. Terminal output and AI responses remain unchanged.
 - Independent connections, AI settings/history, execution state, output, plugins and terminal dimensions for every tab.
 - AI operations on local, remote or mixed targets; confirmation before recognized high-risk commands, with optional trust for a verified SSH server identity.
 - `Ctrl+Shift+C/V` clipboard shortcuts and Enter to copy and clear a selection. Right click copies a selection or pastes; tmux/Vim mouse tracking receives mouse/wheel input, with Shift+right click for the local clipboard. Enable tmux mouse mode with `set -g mouse on`.
@@ -106,7 +107,7 @@ See the [user guide](USER_GUIDE_en.md) for detailed instructions, shortcuts and 
 
 ## Install
 
-Download an **AITerminal** package from the [latest release](https://github.com/Amo-Zeng/AITerminal/releases/latest) and verify `SHA256SUMS.txt`. **1.7.3** restores direct opening of files clicked in `ls` output and keeps the top tabs in minimal mode, removing the bottom session selector. Light/dark themes, native splits, workspaces, plugins, nested SSH control and automatic Release publishing remain available.
+Download an **AITerminal** package from the [latest release](https://github.com/Amo-Zeng/AITerminal/releases/latest) and verify `SHA256SUMS.txt`. **1.7.4** adds an interface language selector, with Simplified Chinese as the default and English available. **1.7.3** restored direct opening of files clicked in `ls` output and kept the top tabs in minimal mode, removing the bottom session selector. Light/dark themes, native splits, workspaces, plugins, nested SSH control and automatic Release publishing remain available.
 
 | Platform | Package | Requirements |
 | --- | --- | --- |

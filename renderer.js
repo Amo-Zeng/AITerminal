@@ -855,7 +855,7 @@
             newTab.setAttribute('data-tab-id', newTabId);
 	        newTab.setAttribute('data-action', 'switch-terminal-tab');
             newTab.innerHTML = `
-                <span class="terminal-tab-title">${escapeHtml(newTitle)}</span>
+                <span class="terminal-tab-title" ${newTitle === `终端 ${tabNumber}` ? '' : 'data-no-translate-text'}>${escapeHtml(newTitle)}</span>
                 <span class="terminal-tab-status disconnected"></span>
                 <button class="terminal-tab-close" data-action="close-terminal-tab" data-tab-id="${newTabId}" title="关闭标签页">×</button>
             `;
@@ -1054,6 +1054,7 @@
 	            const tab = getTabButton(tabId);
             if (tab) {
                 const titleElement = tab.querySelector('.terminal-tab-title');
+                titleElement?.toggleAttribute('data-no-translate-text', title !== `终端 ${tabId.split('-')[1]}`);
                 titleElement.textContent = title;
             }
 

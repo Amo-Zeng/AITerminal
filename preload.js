@@ -35,6 +35,7 @@ function setActiveTabId(tabId) {
 
 contextBridge.exposeInMainWorld('electronAPI', {
     setActiveTab: (tabId) => setActiveTabId(tabId),
+    setUiLanguage: (language) => ipcRenderer.invoke('ui-language', language === 'en-US' ? 'en-US' : 'zh-CN'),
     setWindowMinimalMode: (enabled) => ipcRenderer.invoke('window-minimal-mode', enabled === true),
     openTabSession: (tabId) => ipcRenderer.invoke('tab-open', { tabId: resolveTabId(tabId) }),
     closeTabSession: (tabId) => ipcRenderer.invoke('tab-close', { tabId: resolveTabId(tabId) }),

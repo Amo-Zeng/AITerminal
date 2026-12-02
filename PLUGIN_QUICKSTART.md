@@ -45,6 +45,58 @@ Use `ctx.terminal.exec({ argv: [...] })` for commands; `open/read/write/resize/c
 
 Register capabilities in `activate`; invoke services inside a tool/event/model callback with a valid task context. Honor `ctx.signal`, register resource cleanup, and test cancellation, disable, close-tab and two-tab behavior. Terminal commands retain the host's risk audit. A separate plugin process does not restrict arbitrary Node.js code to an OS sandbox.
 
+## Cancellation, cleanup and text-only model requests
+
+Event callbacks have a task context too. Keep event work bounded and use only the callback's supported context services:
+
+```js
+ctx.events.on('task.completed', async task => {
+    if (ctx.signal?.aborted) return;
+    await ctx.ui.publish('latest-task', {
+        type: 'text',
+        title: 'Latest completed task',
+        text: `${task.name} (${task.pluginId})`
+    });
+});
+```
+
+Long-running tool handlers should check their task's abort signal and close interactive sessions in `finally`. Cleanup registered during `activate` runs when that plugin instance is disposed; resources created in a handler should be released by that handler:
+
+```js
+ctx.tools.register('watch-command', async ({ argv }) => {
+    const { sessionId } = await ctx.terminal.open({ argv });
+    let cursor = 0;
+    try {
+        while (!ctx.signal?.aborted) {
+            const chunk = await ctx.terminal.read(sessionId, { cursor, waitMs: 1000 });
+            cursor = chunk.cursor;
+            if (chunk.text) ctx.progress(chunk.text);
+            if (chunk.ended) break;
+        }
+    } finally {
+        await ctx.terminal.close(sessionId).catch(() => {});
+    }
+});
+
+ctx.setInterval(refreshCache, 30_000);
+```
+
+`ctx.setInterval` is scoped to the plugin lifecycle and is cleared on disposal. Use `ctx.onDispose` for other plugin-owned resources that need explicit cleanup.
+
+When a plugin only needs generated text, explicitly disable nested tool dispatch. Declare the `models.request` permission and call it from a task handler:
+
+```js
+ctx.tools.register('summarize', async ({ text }) => ctx.models.request({
+    messages: [
+        { role: 'system', content: 'Summarize the supplied text. Do not execute commands.' },
+        { role: 'user', content: text }
+    ],
+    allowTools: false
+}));
+```
+
+`ctx.signal` is scoped to the active callback; it is not available while `activate()` registers capabilities. The host also disposes registered handlers and task resources, but plugins should still release resources they own and avoid starting unbounded background work.
+
 ## Package and share
 
 ```bash
